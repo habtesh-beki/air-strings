@@ -1,0 +1,56 @@
+/* The stage is always 9:16. All sizes use cqw (1% of stage width), so the layout is
+   identical in a small window and in a 1080x1920 recording. */
+:root { color-scheme: dark; font-family: system-ui, sans-serif; --cyan: #4de8ff; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #000; height: 100dvh; display: grid; place-items: center; overflow: hidden; }
+.stage { position: relative; width: min(100vw, 100dvh * 9 / 16); aspect-ratio: 9 / 16; container-type: size; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+button, select, .custom {
+  font: 600 3.6cqw system-ui, sans-serif; color: #eef; background: rgba(20, 24, 48, 0.82);
+  border: 0.25cqw solid rgba(77, 232, 255, 0.45); border-radius: 3cqw; padding: 2.4cqw 3cqw; cursor: pointer;
+}
+button:disabled { opacity: 0.35; cursor: default; }
+button.danger { border-color: #ff5470; color: #ff9aac; }
+button.link { background: none; border: 0; text-decoration: underline; opacity: 0.75; font-size: 3.4cqw; }
+
+/* below TikTok's top overlay */
+.banner {
+  position: absolute; top: 9.5%; left: 8%; right: 8%; text-align: center; pointer-events: none;
+  font-size: 5cqw; font-weight: 800; color: #fff; text-shadow: 0 0 2cqw var(--cyan), 0 0.3cqw 1cqw #000;
+}
+.start {
+  position: absolute; inset: 18% 8% 24%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4cqw; text-align: center; color: #eef;
+}
+.start h1 { font-size: 17cqw; line-height: 0.95; letter-spacing: 1cqw; text-shadow: 0 0 4cqw var(--cyan); }
+.start p { font-size: 4.4cqw; }
+.start > button:not(.link) { font-size: 6cqw; padding: 3cqw 14cqw; box-shadow: 0 0 5cqw rgba(77, 232, 255, 0.55); }
+
+/* kept above TikTok's bottom caption area, out of the middle of the stage */
+.controls { position: absolute; left: 4%; right: 4%; bottom: 3%; display: flex; flex-direction: column; gap: 2cqw; pointer-events: none; }
+.controls > * { pointer-events: auto; }
+.bar, .selection { align-self: center; display: flex; align-items: center; gap: 3cqw; }
+.bar span { font-size: 3.6cqw; font-weight: 700; color: #eef; text-shadow: 0 0 1cqw #000; }
+.selection strong { font-size: 6cqw; color: #fff; min-width: 13cqw; text-align: center; }
+.sheet {
+  display: flex; flex-direction: column; gap: 2.2cqw; padding: 3cqw; border-radius: 4cqw;
+  background: rgba(7, 9, 22, 0.92); border: 0.25cqw solid rgba(160, 120, 255, 0.45);
+}
+.row { display: flex; gap: 2cqw; }
+.row > * { flex: 1; }
+.slider { display: flex; align-items: center; gap: 3cqw; font-size: 3.4cqw; color: #cdd3ff; }
+.slider span { width: 22cqw; }
+.slider input { flex: 1; accent-color: var(--cyan); }
+.stats { font-size: 2.8cqw; color: #99a; text-align: center; }
+
+.guide {
+  position: absolute; inset: 14% 6% 18%; padding: 6cqw; border-radius: 5cqw; color: #eef; cursor: pointer;
+  background: rgba(7, 9, 22, 0.95); border: 0.3cqw solid var(--cyan);
+  display: flex; flex-direction: column; justify-content: center; gap: 4cqw;
+}
+.guide h2 { font-size: 7cqw; }
+.guide ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4cqw; }
+.guide li { font-size: 4.2cqw; display: flex; align-items: center; gap: 3cqw; }
+.guide li span { width: 14cqw; font-size: 5.5cqw; flex-shrink: 0; }
+.guide p { font-size: 3.4cqw; opacity: 0.6; text-align: center; }
