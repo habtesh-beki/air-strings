@@ -7,7 +7,7 @@ export const CONFIG = {
   minLength: 180,        // shorter pinch-pairs are treated as accidents
   maxLength: 1300,       // length mapped to the lowest note
   minHoldMs: 250,        // both pinches must be held at least this long
-  releaseLookbackMs: 110, // fingers drift while opening: use anchors from just before
+  releaseLookbackMs: 200, // fingers drift while opening: use anchors from just before
   lostGraceMs: 600,      // wait this long for a vanished hand, then cancel
   duplicateRadius: 70,   // both ends this close to an existing string = duplicate
   // editing

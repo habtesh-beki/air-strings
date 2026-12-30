@@ -65,7 +65,8 @@ export class GestureStateMachine {
     if (!hand) {
       m.lostSince ??= now
       if (now - m.lostSince > CONFIG.lostGraceMs && m.role.kind !== 'none') {
-        if (m.role.kind === 'anchor') this.preview = null // cancel, never save by accident
+        // Usually the hand just left the frame: keep what was stretched.
+        if (m.role.kind === 'anchor') this.finalize(m.lostSince, now, events)
         if (m.role.kind === 'grab') this.endGrab(side, now, events, false)
         m.role = { kind: 'none' }
       }
@@ -80,7 +81,7 @@ export class GestureStateMachine {
       while (m.history.length > 1 && now - m.history[0].t > 400) m.history.shift()
       if (m.role.kind === 'none') m.role = this.chooseRole(side, p)
     } else if (m.role.kind !== 'none') {
-      if (m.role.kind === 'anchor') this.finalize(now, events)
+      if (m.role.kind === 'anchor') this.finalize(now, now, events)
       else if (m.role.kind === 'grab') this.endGrab(side, now, events, true)
       m.role = { kind: 'none' }
       m.history = []
@@ -142,12 +143,13 @@ export class GestureStateMachine {
     }
   }
 
-  private finalize(now: number, events: GestureEvent[]) {
+  /** `releasedAt` is when the pinch ended or the hand was last seen. */
+  private finalize(releasedAt: number, now: number, events: GestureEvent[]) {
     const preview = this.preview
     if (!preview) return // only one hand was anchoring: nothing to create
     this.preview = null
     const sample = (m: HandMemory) => {
-      const target = now - CONFIG.releaseLookbackMs
+      const target = releasedAt - CONFIG.releaseLookbackMs
       for (let i = m.history.length - 1; i >= 0; i--) if (m.history[i].t <= target) return m.history[i].p
       return m.history[0]?.p ?? m.pos
     }
@@ -155,7 +157,7 @@ export class GestureStateMachine {
     const b = sample(this.hands.right)
     this.spend()
 
-    if (now - preview.since < CONFIG.minHoldMs) return
+    if (releasedAt - preview.since < CONFIG.minHoldMs) return
     if (dist(a, b) < CONFIG.minLength) {
       events.push({ type: 'rejected', reason: 'Too short: pull your hands further apart' })
       return

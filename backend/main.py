@@ -36,6 +36,10 @@ class Pipeline:
         self.gestures = GestureRecognizer(cfg.pinch_on, cfg.pinch_off,
                                           cfg.pinch_on_frames, cfg.pinch_off_frames)
         self.seq = 0
+        self.record = None
+        if cfg.record_path:
+            self.record = open(cfg.record_path, "a", buffering=1)
+        self.logged_size = False
 
     def step(self) -> bytes | None:
         """One frame end to end (blocking; runs in a worker thread)."""
@@ -43,9 +47,14 @@ class Pipeline:
         if raw is None:
             return None
         t = time.monotonic()
+        if not self.logged_size:
+            log.info("camera delivers %dx%d", raw.shape[1], raw.shape[0])
+            self.logged_size = True
         frame = to_portrait(raw, self.cfg.out_width, self.cfg.out_height, self.cfg.rotate)
         detections = self.tracker.detect(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), int(t * 1000))
         hands = self.gestures.update(self.processor.update(detections, t))
+        if self.record:
+            self.record.write(json.dumps({"t": round(t, 3), "hands": hands}) + "\n")
         ok, jpg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, self.cfg.jpeg_quality])
         if not ok:
             return None
@@ -61,6 +70,8 @@ class Pipeline:
     def close(self):
         self.camera.close()
         self.tracker.close()
+        if self.record:
+            self.record.close()
 
 
 class Server:
@@ -153,7 +164,9 @@ def main():
     ap.add_argument("--rotate", type=int, choices=[0, 90, 180, 270], default=cfg.rotate)
     ap.add_argument("--swap-hands", action="store_true", help="invert left/right labels")
     ap.add_argument("--source", help="image/video file instead of a webcam (testing)")
+    ap.add_argument("--record", help="append hand measurements (no video) to this file")
     args = ap.parse_args()
+    cfg.record_path = args.record
     cfg.camera_index, cfg.rotate = args.camera, args.rotate
     cfg.swap_handedness ^= args.swap_hands
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")

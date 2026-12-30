@@ -233,7 +233,7 @@ export class Instrument {
     this.publish()
   }
   resetCalibration() {
-    this.settings = { ...this.settings, thresholds: { on: 0.25, off: 0.42 } }
+    this.settings = { ...this.settings, thresholds: { on: 0.35, off: 0.60 } }
     this.sendThresholds()
     this.save()
     this.say('Pinch thresholds reset')

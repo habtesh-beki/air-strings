@@ -63,11 +63,18 @@ describe('string creation', () => {
     expect(r.m.strings).toHaveLength(1)
   })
 
-  it('cancels if hands vanish for longer than the grace period', () => {
+  it('keeps the string if hands leave the view while stretching', () => {
     const r = rig()
     r.frames(() => ({ left: hand({ x: 200, y: 800 }, true), right: hand({ x: 880, y: 800 }, true) }), 500)
     r.frames(() => ({}), CONFIG.lostGraceMs + 200)
     r.frames(() => ({ left: hand({ x: 200, y: 800 }, false), right: hand({ x: 880, y: 800 }, false) }), 200)
+    expect(r.m.strings).toHaveLength(1)
+  })
+
+  it('does not save a momentary double pinch that vanishes', () => {
+    const r = rig()
+    r.frames(() => ({ left: hand({ x: 200, y: 800 }, true), right: hand({ x: 880, y: 800 }, true) }), 100)
+    r.frames(() => ({}), CONFIG.lostGraceMs + 200)
     expect(r.m.strings).toHaveLength(0)
   })
 

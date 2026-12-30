@@ -65,12 +65,12 @@ Left/Right label can flicker. A vanished hand is held for 0.2 s.
 
 **Pinch** (`backend/gesture_recognizer.py`). Thumb–index gap ÷ palm length, measured on 3D
 landmarks, so distance from the camera does not matter. Two thresholds (*hysteresis*:
-close below 0.25, open above 0.42) plus a two-frame debounce stop flickering.
+close below 0.35, open above 0.60) plus a short debounce stop flickering.
 
 **State machine** (`frontend/src/gestures/GestureStateMachine.ts`). Each hand gets a role
 when its pinch closes (new anchor, grab, or used up) and keeps it until it opens. Fingers
-move while opening, so anchors are read from 110 ms before the release. Lost hands cancel
-creation; they never save a string.
+move while opening, so anchors are read from 200 ms before the release. If a hand leaves
+the view while stretching, the string is saved where it was last seen.
 
 **Plucking** (`StringCollision.ts`). The finger's path since it was last clearly on one
 side must intersect the string and end clearly on the other side. Touching or trembling

@@ -22,7 +22,7 @@ class PinchDetector:
     """Hysteresis + debounce: closing needs ratio < on, opening needs ratio > off,
     and either must persist for a few frames."""
 
-    def __init__(self, on=0.25, off=0.42, on_frames=2, off_frames=2):
+    def __init__(self, on=0.35, off=0.60, on_frames=2, off_frames=4):
         self.on, self.off = on, off
         self.on_frames, self.off_frames = on_frames, off_frames
         self.pinching = False
@@ -48,7 +48,7 @@ class PinchDetector:
 
 
 class GestureRecognizer:
-    def __init__(self, on=0.25, off=0.42, on_frames=2, off_frames=2):
+    def __init__(self, on=0.35, off=0.60, on_frames=2, off_frames=4):
         args = (on, off, on_frames, off_frames)
         self.detectors = {"left": PinchDetector(*args), "right": PinchDetector(*args)}
 

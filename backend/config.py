@@ -14,10 +14,10 @@ class Config:
     out_height: int = 1280
     jpeg_quality: int = 72
     # Pinch thresholds: thumb-index distance / palm length. Two values = hysteresis.
-    pinch_on: float = 0.25
-    pinch_off: float = 0.42
+    pinch_on: float = 0.35
+    pinch_off: float = 0.60
     pinch_on_frames: int = 2
-    pinch_off_frames: int = 2
+    pinch_off_frames: int = 4
     # One Euro filter
     min_cutoff: float = 1.6
     beta: float = 6.0
@@ -25,3 +25,4 @@ class Config:
     # We detect on a mirrored (selfie) frame, where this model reports the opposite hand
     # (checked on MediaPipe's sample photo), so swapping is the correct default.
     swap_handedness: bool = True
+    record_path: str | None = None  # debugging: hand numbers only, never images

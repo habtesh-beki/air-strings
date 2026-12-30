@@ -31,9 +31,9 @@ class PinchTests(unittest.TestCase):
             p.update(0.1)
         self.assertTrue(p.pinching)
         for _ in range(10):
-            p.update(0.33)  # between on and off
+            p.update(0.45)  # between on and off
         self.assertTrue(p.pinching)
-        for _ in range(5):
+        for _ in range(8):
             p.update(0.8)
         self.assertFalse(p.pinching)
 
